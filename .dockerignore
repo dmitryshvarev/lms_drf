@@ -1,0 +1,28 @@
+# Окружение и секреты
+.env
+.venv/
+venv/
+env/
+
+# Git и IDE
+.git/
+.gitignore
+.idea/
+.vscode/
+
+# Кэш Python и тестов
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Локальные медиа и статика
+media/
+staticfiles/
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
