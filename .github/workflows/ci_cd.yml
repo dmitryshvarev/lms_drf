@@ -89,7 +89,7 @@ jobs:
         run: |
           python manage.py test
 
-  # 3. Сборка и публикация Docker-образа (только при push в main)
+  # 3. Сборка и публикация Docker-образа
   build-and-push:
     needs: test
     if: github.event_name == 'push'
@@ -120,21 +120,34 @@ jobs:
           push: true
           tags: ghcr.io/${{ steps.repo.outputs.name }}:latest
 
-  # 4. Деплой на удаленный сервер (только при push в main)
+  # 4. Деплой на удаленный сервер
   deploy:
     needs: build-and-push
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Copy docker-compose.yml and nginx config to server
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy docker-compose.yml to server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT }}
-          source: "docker-compose.yml,nginx"
+          source: "docker-compose.yml"
+          target: "~/lms_drf"
+
+      - name: Copy nginx config to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          source: "nginx/*"
           target: "~/lms_drf"
 
       - name: Deploy via SSH
