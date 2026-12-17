@@ -24,6 +24,9 @@ class YouTubeOnlyValidator:
             if not re.search(r"(youtube\.com|youtu\.be)", url, flags=re.IGNORECASE):
                 raise serializers.ValidationError(
                     {
-                        self.field: f"Запрещено добавлять ссылки на сторонние ресурсы ({url}). Разрешен только youtube.com."
+                        self.field: (
+                            f"Запрещено добавлять ссылки на сторонние ресурсы ({url}). "
+                            "Разрешен только youtube.com."
+                        )
                     }
                 )
