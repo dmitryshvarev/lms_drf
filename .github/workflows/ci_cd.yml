@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - feature/homework_35_2
   pull_request:
     branches:
       - main
+      - feature/homework_35_2
 
 jobs:
   # 1. Проверка качества кода с помощью flake8
