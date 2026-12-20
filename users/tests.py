@@ -1,4 +1,5 @@
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.urls import reverse
 from rest_framework import status
@@ -205,8 +206,25 @@ class PaymentViewSetTestCase(BaseUsersAPITestCase):
         results_asc = self._get_results(response_asc.data)
         self.assertEqual(results_asc[0]["id"], self.payment_cash.pk)
 
-    def test_payment_create_and_retrieve(self):
+    @patch("users.services.stripe.checkout.Session.retrieve")
+    @patch("users.services.stripe.checkout.Session.create")
+    @patch("users.services.stripe.Price.create")
+    @patch("users.services.stripe.Product.create")
+    def test_payment_create_and_retrieve(
+        self, mock_product, mock_price, mock_session_create, mock_session_retrieve
+    ):
         """Создание и детальный просмотр платежа."""
+        mock_product.return_value = {"id": "prod_test_123"}
+        mock_price.return_value = {"id": "price_test_123"}
+        mock_session_create.return_value = {
+            "id": "cs_test_123",
+            "url": "https://stripe.com",
+        }
+        mock_session_retrieve.return_value = {
+            "id": "cs_test_123",
+            "payment_status": "unpaid",
+            "status": "open",
+        }
         data = {
             "user": self.user.pk,
             "course": self.course.pk,
